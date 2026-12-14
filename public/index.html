@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MACRA DPCRIS | Digital Postal & Courier System</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Header and Menu Buttons -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">MW</div>
+      <div>
+        <h1>MACRA <span>DPCRIS</span></h1>
+        <p>Digital Postal &amp; Courier Regulatory Information System</p>
+      </div>
+    </div>
+
+    <!-- Switch between Regulator, Courier, and Customer views -->
+    <nav class="role-tabs">
+      <button class="tab-btn active" data-view="regulator">Regulator Oversight (MACRA)</button>
+      <button class="tab-btn" data-view="operator">Operator e-Waybill Portal</button>
+      <button class="tab-btn" data-view="consumer">Consumer &amp; Public Verification</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- Top Summary Boxes -->
+    <section class="kpi-grid">
+      <div class="kpi-card blue-accent">
+        <span class="kpi-label">Licensed Operators (Active)</span>
+        <h2 id="kpi-operators">--</h2>
+        <small>Approved under Communications Act</small>
+      </div>
+      <div class="kpi-card red-accent">
+        <span class="kpi-label">Financial Assurance Bonds</span>
+        <h2 id="kpi-bonds">--</h2>
+        <small>Verified bank security deposits</small>
+      </div>
+      <div class="kpi-card indigo-accent">
+        <span class="kpi-label">Live Tracked Parcels</span>
+        <h2 id="kpi-parcels">--</h2>
+        <small>Real-time tracking &amp; postcode data</small>
+      </div>
+      <div class="kpi-card crimson-accent">
+        <span class="kpi-label">Sector Compliance &amp; Disputes</span>
+        <h2 id="kpi-compliance">--</h2>
+        <small id="kpi-disputes-sub">-- open customer tickets</small>
+      </div>
+    </section>
+
+    <!-- VIEW 1: MACRA REGULATOR DASHBOARD -->
+    <section id="view-regulator" class="view-section active">
+      <div class="grid-two">
+        <!-- List of Licensed Couriers -->
+        <div class="card">
+          <div class="card-header">
+            <h3>Operator Licensing &amp; Financial Assurance</h3>
+            <button class="btn btn-primary" onclick="toggleModal('licenseModal', true)">+ Issue License</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>License ID</th>
+                  <th>Operator</th>
+                  <th>Category</th>
+                  <th>Bond (MWK)</th>
+                  <th>Score</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="operators-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Customer Complaints List -->
+        <div class="card">
+          <div class="card-header">
+            <h3>Consumer Dispute &amp; SLA Enforcement</h3>
+            <span class="badge-pill">21-Day Rule</span>
+          </div>
+          <div id="complaints-list" class="stack-list"></div>
+        </div>
+      </div>
+
+      <!-- All Parcels Table -->
+      <div class="card mt-24">
+        <div class="card-header">
+          <h3>National Waybill &amp; Security Stream</h3>
+          <input type="text" id="parcel-search" class="search-input" placeholder="Search Waybill, City, or Courier..." />
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Waybill #</th>
+                <th>Courier Operator</th>
+                <th>Route (From &rarr; To)</th>
+                <th>Postcode</th>
+                <th>Status</th>
+                <th>Security Code</th>
+                <th>Updated</th>
+              </tr>
+            </thead>
+            <tbody id="parcels-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: COURIER OPERATOR PORTAL -->
+    <section id="view-operator" class="view-section">
+      <div class="grid-two">
+        <!-- Form to Add a New Parcel -->
+        <div class="card">
+          <div class="card-header">
+            <h3>Submit Real-Time Parcel Data</h3>
+          </div>
+          <p class="muted-text">Licensed couriers send every parcel scan straight to MACRA.</p>
+          <form id="parcel-form" class="form-grid">
+            <label>
+              Licensed Operator
+              <select id="op-select" required></select>
+            </label>
+            <label>
+              Start City / District
+              <input type="text" id="op-origin" placeholder="e.g., Lilongwe (Area 4)" required />
+            </label>
+            <label>
+              Destination City / District
+              <input type="text" id="op-dest" placeholder="e.g., Blantyre (Chichiri)" required />
+            </label>
+            <div class="form-row">
+              <label>
+                Malawi Postcode
+                <input type="text" id="op-postcode" placeholder="e.g., 312225" required />
+              </label>
+              <label>
+                Weight (kg)
+                <input type="number" step="0.1" id="op-weight" value="2.5" required />
+              </label>
+            </div>
+            <button type="submit" class="btn btn-crimson">Create MACRA e-Waybill</button>
+          </form>
+        </div>
+
+        <!-- API Info Box -->
+        <div class="card gradient-panel">
+          <h3>API Guide for Courier Systems</h3>
+          <p>Couriers connect their software to MACRA using this format:</p>
+          <pre class="code-box">POST /api/parcels
+Content-Type: application/json
+Authorization: Bearer &lt;MACRA_TOKEN&gt;
+
+{
+  "operator": "Ampex Courier Services",
+  "origin": "Lilongwe",
+  "destination": "Mzuzu",
+  "postcode": "101100",
+  "weightKg": 3.4
+}</pre>
+          <div class="info-box">
+            <strong>USSD Code (*384#):</strong> Rural post offices without internet can log parcels using simple SMS/USSD menus.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: CUSTOMER & PUBLIC PORTAL -->
+    <section id="view-consumer" class="view-section">
+      <div class="grid-two">
+        <!-- Track a Parcel Box -->
+        <div class="card">
+          <div class="card-header">
+            <h3>Check Licensed Courier &amp; Track Parcel</h3>
+          </div>
+          <p class="muted-text">Enter your waybill number to check your parcel and verify the courier.</p>
+          <div class="form-row">
+            <input type="text" id="public-track-input" placeholder="Enter Waybill (e.g., MW-2026-88412)" />
+            <button class="btn btn-primary" onclick="publicTrack()">Check &amp; Track</button>
+          </div>
+          <div id="public-track-result" class="track-result-box mt-16">
+            Type a waybill number above to see parcel details.
+          </div>
+        </div>
+
+        <!-- Report a Problem Form -->
+        <div class="card">
+          <div class="card-header">
+            <h3>Report a Problem to MACRA</h3>
+          </div>
+          <form id="complaint-form" class="form-grid">
+            <label>
+              Your Full Name
+              <input type="text" id="cmp-name" placeholder="e.g., Kondwani Mwale" required />
+            </label>
+            <div class="form-row">
+              <label>
+                Courier Operator
+                <select id="cmp-operator" required></select>
+              </label>
+              <label>
+                Waybill Number (Optional)
+                <input type="text" id="cmp-waybill" placeholder="MW-2026-XXXXX" />
+              </label>
+            </div>
+            <label>
+              What went wrong? (Delay, Loss, Overcharging, Damage)
+              <textarea id="cmp-issue" rows="3" placeholder="Explain your problem here..." required></textarea>
+            </label>
+            <button type="submit" class="btn btn-crimson">Send Complaint</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- POPUP WINDOW: ADD NEW LICENSE -->
+  <div id="licenseModal" class="modal">
+    <div class="modal-content">
+      <div class="card-header">
+        <h3>Issue New Courier License</h3>
+        <button class="close-btn" onclick="toggleModal('licenseModal', false)">&times;</button>
+      </div>
+      <form id="license-form" class="form-grid">
+        <label>
+          Company Name
+          <input type="text" id="lic-name" placeholder="e.g., Lakeview Express" required />
+        </label>
+        <label>
+          License Type
+          <select id="lic-category">
+            <option value="Domestic Commercial Courier">Domestic Commercial Courier</option>
+            <option value="Domestic (Inter-City) Courier">Domestic (Inter-City) Courier</option>
+            <option value="International Commercial Courier">International Commercial Courier</option>
+          </select>
+        </label>
+        <label>
+          Security Bond Amount (MWK)
+          <input type="number" id="lic-bond" value="15000000" required />
+        </label>
+        <button type="submit" class="btn btn-primary">Save &amp; Approve License</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Popup Alert Message -->
+  <div id="toast" class="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
